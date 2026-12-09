@@ -43,17 +43,9 @@ class Booking(Base):
 class Event(Base):
     __tablename__ = "events"
 
-    id: Mapped[int] = mapped_column(
-        primary_key=True
-    )
-    name: Mapped[str] = mapped_column(
-        String(255),
-        nullable=False
-    )
-    capacity: Mapped[int] = mapped_column(
-        Integer,
-        nullable=False
-    )
+    id: Mapped[int] = mapped_column(primary_key=True)
+    name: Mapped[str] = mapped_column(String(255), nullable=False)
+    capacity: Mapped[int] = mapped_column(Integer, nullable=False)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         server_default=func.now(),

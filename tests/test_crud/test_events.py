@@ -1,5 +1,6 @@
 from app.crud import events as events_crud
 
+
 async def test_get_event_returns_event(session_mock):
     session, result = session_mock
 

@@ -1,10 +1,21 @@
+import os
 from unittest.mock import AsyncMock, MagicMock
 
 import pytest
-from sqlalchemy.ext.asyncio import AsyncSession
 import pytest_asyncio
 from httpx import ASGITransport, AsyncClient
+from sqlalchemy import text
+from sqlalchemy.ext.asyncio import AsyncSession
+
+os.environ["DB_NAME"] = "fastapi_test"
+
+
 from app.app import app
+from app.db.engine import engine
+from app.settings import settings
+
+assert settings.db_name == "fastapi_test"
+
 
 @pytest.fixture
 def session_mock():
@@ -15,6 +26,7 @@ def session_mock():
 
     return session, result
 
+
 @pytest_asyncio.fixture
 async def client():
     transport = ASGITransport(app=app)
@@ -24,3 +36,13 @@ async def client():
         base_url="http://test",
     ) as client:
         yield client
+
+
+@pytest_asyncio.fixture(autouse=True)
+async def clean_test_database():
+    async with engine.begin() as connection:
+        await connection.execute(
+            text("TRUNCATE TABLE bookings, events RESTART IDENTITY CASCADE")
+        )
+
+    yield

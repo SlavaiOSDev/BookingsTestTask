@@ -1,5 +1,6 @@
 from app.crud import bookings as bookings_crud
 
+
 async def test_count_bookings_for_event_success(session_mock):
     session, result = session_mock
 

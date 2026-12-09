@@ -13,7 +13,7 @@ async def fake_transaction():
     yield MagicMock()
 
 
-async def test_get_event_returns_200(client, monkeypatch):
+async def test_get_event_returns_200(client, mocker):
     expected_event = schemas.EventResponseModel(
         id=1,
         name="Python Meetup",
@@ -24,8 +24,8 @@ async def test_get_event_returns_200(client, monkeypatch):
 
     get_event_mock = AsyncMock(return_value=expected_response)
 
-    monkeypatch.setattr(events_api, "transaction", fake_transaction)
-    monkeypatch.setattr(
+    mocker.patch.object(events_api, "transaction", fake_transaction)
+    mocker.patch.object(
         events_api.events_service,
         "get_event",
         get_event_mock,
@@ -39,7 +39,8 @@ async def test_get_event_returns_200(client, monkeypatch):
 
     get_event_mock.assert_awaited_once_with(session=ANY, event_id=1)
 
-async def test_get_event_returns_404(client, monkeypatch):
+
+async def test_get_event_returns_404(client, mocker):
     get_event_mock = AsyncMock(
         side_effect=HTTPException(
             status_code=404,
@@ -47,8 +48,8 @@ async def test_get_event_returns_404(client, monkeypatch):
         )
     )
 
-    monkeypatch.setattr(events_api, "transaction", fake_transaction)
-    monkeypatch.setattr(
+    mocker.patch.object(events_api, "transaction", fake_transaction)
+    mocker.patch.object(
         events_api.events_service,
         "get_event",
         get_event_mock,
@@ -63,7 +64,8 @@ async def test_get_event_returns_404(client, monkeypatch):
 
     get_event_mock.assert_awaited_once_with(session=ANY, event_id=2)
 
-async def test_get_events_returns_200(client, monkeypatch):
+
+async def test_get_events_returns_200(client, mocker):
     event = schemas.EventResponseModel(
         id=1,
         name="Python Meetup",
@@ -72,24 +74,17 @@ async def test_get_events_returns_200(client, monkeypatch):
     )
     get_events_mock = AsyncMock(return_value=schemas.GetEventsResponse(events=[event]))
 
-    monkeypatch.setattr(events_api, "transaction", fake_transaction)
-    monkeypatch.setattr(
-        events_api.events_service,
-        "get_events",
-        get_events_mock
-    )
+    mocker.patch.object(events_api, "transaction", fake_transaction)
+    mocker.patch.object(events_api.events_service, "get_events", get_events_mock)
 
     response = await client.get("/events?offset=5&limit=2")
 
     assert response.status_code == 200
     assert response.json()["events"][0]["id"] == 1
-    get_events_mock.assert_awaited_once_with(
-        session=ANY,
-        offset=5,
-        limit=2
-    )
+    get_events_mock.assert_awaited_once_with(session=ANY, offset=5, limit=2)
 
-async def test_create_event_returns_201(client, monkeypatch):
+
+async def test_create_event_returns_201(client, mocker):
     event = schemas.EventResponseModel(
         id=1,
         name="Python Meetup",
@@ -98,12 +93,8 @@ async def test_create_event_returns_201(client, monkeypatch):
     )
     create_event_mock = AsyncMock(return_value=event)
 
-    monkeypatch.setattr(events_api, "transaction", fake_transaction)
-    monkeypatch.setattr(
-        events_api.events_service,
-        "create_event",
-        create_event_mock
-    )
+    mocker.patch.object(events_api, "transaction", fake_transaction)
+    mocker.patch.object(events_api.events_service, "create_event", create_event_mock)
 
     response = await client.post(
         "/events",
